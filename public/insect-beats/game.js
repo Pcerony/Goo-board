@@ -1,6 +1,6 @@
 const insects = [
   {
-    name: '蟋蟀', note: 'Do', midi: 72, color: '#a9d5a3', shadow: '#5c936b',
+    name: 'コオロギ', note: 'ド', midi: 72, color: '#a9d5a3', shadow: '#5c936b',
     ink: '#254c34', light: '#e1f3b6', type: 'sine', partial: 3, overtone: 0.24,
     duration: 0.26, pulses: [0, 0.088, 0.176], pulseLength: 0.075, shimmer: 28,
     art: [
@@ -11,7 +11,7 @@ const insects = [
     ],
   },
   {
-    name: '蝗虫', note: 'Re', midi: 74, color: '#efda90', shadow: '#aa9147',
+    name: 'バッタ', note: 'レ', midi: 74, color: '#efda90', shadow: '#aa9147',
     ink: '#5e5427', light: '#fff1b0', type: 'triangle', partial: 5, overtone: 0.19,
     duration: 0.21, pulses: [0, 0.023, 0.075], pulseLength: 0.073, shimmer: 61,
     art: [
@@ -22,7 +22,7 @@ const insects = [
     ],
   },
   {
-    name: '蜜蜂', note: 'Mi', midi: 76, color: '#f4b79a', shadow: '#b97a60',
+    name: 'ミツバチ', note: 'ミ', midi: 76, color: '#f4b79a', shadow: '#b97a60',
     ink: '#65381f', light: '#fff3c7', type: 'triangle', partial: 2, overtone: 0.22,
     duration: 0.32, pulses: [0], pulseLength: 0.32, shimmer: 34,
     art: [
@@ -33,7 +33,7 @@ const insects = [
     ],
   },
   {
-    name: '螽斯', note: 'Fa', midi: 77, color: '#cbd996', shadow: '#85984c',
+    name: 'キリギリス', note: 'ファ', midi: 77, color: '#cbd996', shadow: '#85984c',
     ink: '#41512b', light: '#f1edbc', type: 'sine', partial: 6, overtone: 0.18,
     duration: 0.24, pulses: [0, 0.045, 0.09, 0.175], pulseLength: 0.052, shimmer: 76,
     art: [
@@ -44,7 +44,7 @@ const insects = [
     ],
   },
   {
-    name: '蝉', note: 'Sol', midi: 79, color: '#a3cee0', shadow: '#5a8aa1',
+    name: 'セミ', note: 'ソ', midi: 79, color: '#a3cee0', shadow: '#5a8aa1',
     ink: '#254b5a', light: '#e5f8ee', type: 'triangle', partial: 4, overtone: 0.20,
     duration: 0.31, pulses: [0, 0.04, 0.08], pulseLength: 0.23, shimmer: 48,
     art: [
@@ -55,7 +55,7 @@ const insects = [
     ],
   },
   {
-    name: '天牛', note: 'La', midi: 81, color: '#c8b8e5', shadow: '#8773ab',
+    name: 'カミキリムシ', note: 'ラ', midi: 81, color: '#c8b8e5', shadow: '#8773ab',
     ink: '#4b355d', light: '#f4d9ee', type: 'sine', partial: 2, overtone: 0.31,
     duration: 0.25, pulses: [0, 0.115], pulseLength: 0.10, shimmer: 53,
     art: [
@@ -102,7 +102,7 @@ function createPad(insect, index) {
   button.setAttribute('aria-keyshortcuts', String(index + 1));
   button.innerHTML = `
     <kbd aria-hidden="true">${index + 1}</kbd>
-    <span class="cue" aria-hidden="true">下一拍</span>
+    <span class="cue" aria-hidden="true">ここ！</span>
     <canvas width="15" height="10" aria-hidden="true"></canvas>
     <span class="pad-name">${insect.name}</span>
     <span class="pad-note">${insect.note}</span>`;
@@ -198,8 +198,8 @@ function renderProgress() {
 function showNext() {
   const next = melody[position];
   status.textContent = next
-    ? `下一拍，点「${insects[next.pad].name}」。`
-    : '弹完啦！点「重来」再弹一次。';
+    ? `光っている「${insects[next.pad].name}」をタップ！`
+    : '最後まで弾けたね！「最初から」で、もう一度。';
 }
 
 function hitPad(index) {
@@ -209,11 +209,11 @@ function hitPad(index) {
   enableAudio().then(context => {
     if (mode === playedMode && !playback) playNote(index, context.currentTime, output);
   }).catch(() => {
-    if (mode === playedMode) status.textContent = '暂时无法出声，请再点一次试试。';
+    if (mode === playedMode) status.textContent = '音が鳴りませんでした。もう一度タップしてみてね。';
   });
   if (mode !== 'guide' || position === melody.length) return;
   if (melody[position].pad !== index) {
-    status.textContent = `再试一次，找亮起的「${insects[melody[position].pad].name}」。`;
+    status.textContent = `もう一度、光っている「${insects[melody[position].pad].name}」をタップ！`;
     return;
   }
   position++;
@@ -232,7 +232,7 @@ function stopAuto(message) {
     pad.removeAttribute('aria-disabled');
     pad.classList.remove('is-playing');
   }
-  modeButtons[2].textContent = '自动播放';
+  modeButtons[2].textContent = '自動演奏';
   status.textContent = message;
 }
 
@@ -240,8 +240,8 @@ async function startAuto() {
   const run = {};
   playback = run;
   pads.forEach(pad => pad.setAttribute('aria-disabled', 'true'));
-  modeButtons[2].textContent = '停止播放';
-  status.textContent = '正在准备播放…';
+  modeButtons[2].textContent = '演奏を停止';
+  status.textContent = '演奏の準備中…';
   try {
     const context = await enableAudio();
     if (playback !== run) return;
@@ -256,13 +256,13 @@ async function startAuto() {
       return time;
     });
     const end = start + beat * beatLength;
-    status.textContent = '虫鸣乐团正在演奏。';
+    status.textContent = '虫たちが演奏中♪';
 
     function followBeat() {
       if (playback !== run) return;
       const now = context.currentTime;
       if (now >= end) {
-        stopAuto('演奏结束。点「自动播放」可以再听一次。');
+        stopAuto('演奏が終わりました。「自動演奏」で、もう一度聴けます。');
         return;
       }
       let nextPosition = position;
@@ -276,13 +276,13 @@ async function startAuto() {
     }
     run.frame = requestAnimationFrame(followBeat);
   } catch {
-    if (playback === run) stopAuto('暂时无法出声，请再点一次「自动播放」。');
+    if (playback === run) stopAuto('音が鳴りませんでした。もう一度「自動演奏」を押してください。');
   }
 }
 
 function selectMode(next) {
   if (next === 'auto' && playback) {
-    stopAuto('已停止。点「自动播放」可从头播放。');
+    stopAuto('演奏を止めました。「自動演奏」で最初から聴けます。');
     return;
   }
   stopAuto('');
@@ -295,7 +295,7 @@ function selectMode(next) {
   renderProgress();
   if (mode === 'guide') showNext();
   if (mode === 'auto') void startAuto();
-  if (mode === 'free') status.textContent = '点任意打击板，试试它的声音。';
+  if (mode === 'free') status.textContent = '好きなパッドをタップして、音を鳴らしてみよう。';
 }
 
 progress.max = melody.length;
@@ -306,5 +306,5 @@ document.addEventListener('keydown', event => {
   hitPad(Number(event.key) - 1);
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) stopAuto('播放已停止。点「自动播放」可从头播放。');
+  if (document.hidden) stopAuto('演奏を止めました。「自動演奏」で最初から聴けます。');
 });
