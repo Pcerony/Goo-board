@@ -1,8 +1,9 @@
+import { melody } from './melody.js';
+
 const insects = [
   {
-    name: 'コオロギ', note: 'ド', midi: 72, color: '#a9d5a3', shadow: '#5c936b',
-    ink: '#254c34', light: '#e1f3b6', type: 'sine', partial: 3, overtone: 0.24,
-    duration: 0.26, pulses: [0, 0.088, 0.176], pulseLength: 0.075, shimmer: 28,
+    name: 'コオロギ', note: 'ド', color: '#a9d5a3', shadow: '#5c936b',
+    ink: '#254c34', light: '#e1f3b6',
     art: [
       '....#.......#..', '.....#.....#...', '......#...#....',
       '..##...###.....', '..#####+#.##...', '..#++++++###...',
@@ -11,9 +12,8 @@ const insects = [
     ],
   },
   {
-    name: 'バッタ', note: 'レ', midi: 74, color: '#efda90', shadow: '#aa9147',
-    ink: '#5e5427', light: '#fff1b0', type: 'triangle', partial: 5, overtone: 0.19,
-    duration: 0.21, pulses: [0, 0.023, 0.075], pulseLength: 0.073, shimmer: 61,
+    name: 'バッタ', note: 'レ', color: '#efda90', shadow: '#aa9147',
+    ink: '#5e5427', light: '#fff1b0',
     art: [
       '..........#.#..', '...........#...', '..........###..',
       '.........##.#..', '......#######..', '.####++++++#...',
@@ -22,9 +22,8 @@ const insects = [
     ],
   },
   {
-    name: 'ミツバチ', note: 'ミ', midi: 76, color: '#f4b79a', shadow: '#b97a60',
-    ink: '#65381f', light: '#fff3c7', type: 'triangle', partial: 2, overtone: 0.22,
-    duration: 0.32, pulses: [0], pulseLength: 0.32, shimmer: 34,
+    name: 'ミツバチ', note: 'ミ', color: '#f4b79a', shadow: '#b97a60',
+    ink: '#65381f', light: '#fff3c7',
     art: [
       '.........#..#..', '....++....##...', '...++++.####...',
       '...++++####.#..', '..##++######...',
@@ -33,9 +32,8 @@ const insects = [
     ],
   },
   {
-    name: 'キリギリス', note: 'ファ', midi: 77, color: '#cbd996', shadow: '#85984c',
-    ink: '#41512b', light: '#f1edbc', type: 'sine', partial: 6, overtone: 0.18,
-    duration: 0.24, pulses: [0, 0.045, 0.09, 0.175], pulseLength: 0.052, shimmer: 76,
+    name: 'キリギリス', note: 'ファ', color: '#cbd996', shadow: '#85984c',
+    ink: '#41512b', light: '#f1edbc',
     art: [
       '...#.......#...', '....#.....#....', '.....#...#.....',
       '......###......', '.....#####.....', '....##+++##....',
@@ -44,9 +42,8 @@ const insects = [
     ],
   },
   {
-    name: 'セミ', note: 'ソ', midi: 79, color: '#a3cee0', shadow: '#5a8aa1',
-    ink: '#254b5a', light: '#e5f8ee', type: 'triangle', partial: 4, overtone: 0.20,
-    duration: 0.31, pulses: [0, 0.04, 0.08], pulseLength: 0.23, shimmer: 48,
+    name: 'セミ', note: 'ソ', color: '#a3cee0', shadow: '#5a8aa1',
+    ink: '#254b5a', light: '#e5f8ee',
     art: [
       '.....#...#.....', '.....#####.....', '....##.#.##....',
       '.....#####.....', '....++###++....', '...+++#.#+++...',
@@ -55,9 +52,8 @@ const insects = [
     ],
   },
   {
-    name: 'カミキリムシ', note: 'ラ', midi: 81, color: '#c8b8e5', shadow: '#8773ab',
-    ink: '#4b355d', light: '#f4d9ee', type: 'sine', partial: 2, overtone: 0.31,
-    duration: 0.25, pulses: [0, 0.115], pulseLength: 0.10, shimmer: 53,
+    name: 'カミキリムシ', note: 'ラ', color: '#c8b8e5', shadow: '#8773ab',
+    ink: '#4b355d', light: '#f4d9ee',
     art: [
       '..##.......##..', '....#.....#....', '.....#...#.....',
       '......###......', '...#########...', '....#++#++#....',
@@ -67,17 +63,6 @@ const insects = [
   },
 ];
 
-// Each line lasts eight beats. Its last note is held for two beats.
-const melody = [
-  [0, 0, 4, 4, 5, 5, 4],
-  [3, 3, 2, 2, 1, 1, 0],
-  [4, 4, 3, 3, 2, 2, 1],
-  [4, 4, 3, 3, 2, 2, 1],
-  [0, 0, 4, 4, 5, 5, 4],
-  [3, 3, 2, 2, 1, 1, 0],
-].flatMap(line => line.map((pad, index) => ({ pad, beats: index === line.length - 1 ? 2 : 1 })));
-
-const beatLength = 0.4;
 const score = document.querySelector('#score');
 const count = document.querySelector('#count');
 const progress = document.querySelector('#progress');
@@ -86,11 +71,13 @@ const restart = document.querySelector('#restart');
 const modeButtons = [...document.querySelectorAll('[data-mode]')];
 const padGrid = document.querySelector('#pads');
 const pads = insects.map(createPad);
+const padSounds = insects.map((_, index) => createSound(`${index + 1}.mp3`, 'auto'));
+const song = createSound('kirakiraboshi.mp3', 'metadata');
+const autoStopped = '演奏を止めました。「自動演奏」で最初から聴けます。';
+const autoError = '再生できませんでした。もう一度「自動演奏」を押してください。';
 const flashTimers = new WeakMap();
 let mode = 'free';
 let position = 0;
-let audioContext;
-let output;
 let playback;
 
 function createPad(insect, index) {
@@ -123,62 +110,24 @@ function createPad(insect, index) {
   return button;
 }
 
-async function enableAudio() {
-  if (!audioContext) {
-    const Audio = window.AudioContext || window.webkitAudioContext;
-    if (!Audio) throw new Error('Web Audio is unavailable');
-    audioContext = new Audio();
-    output = audioContext.createDynamicsCompressor();
-    output.connect(audioContext.destination);
-  }
-  if (audioContext.state !== 'running') await audioContext.resume();
-  return audioContext;
+function createSound(file, preload) {
+  const sound = new Audio();
+  sound.preload = preload;
+  sound.src = new URL(`./audio/${file}`, import.meta.url).href;
+  return sound;
 }
 
-function playNote(index, start, destination, lengthScale = 1) {
-  const insect = insects[index];
-  const context = audioContext;
-  const pitch = 440 * 2 ** ((insect.midi - 69) / 12);
-  const end = start + insect.duration * lengthScale;
-  const fundamental = context.createOscillator();
-  const overtone = context.createOscillator();
-  const toneMix = context.createGain();
-  const envelope = context.createGain();
-  const flutter = context.createOscillator();
-  const flutterDepth = context.createGain();
-  const texture = context.createGain();
-
-  fundamental.type = insect.type;
-  fundamental.frequency.value = pitch;
-  overtone.frequency.setValueAtTime(pitch * insect.partial * 1.018, start);
-  overtone.frequency.exponentialRampToValueAtTime(pitch * insect.partial, end);
-  toneMix.gain.value = insect.overtone;
-  flutter.frequency.value = insect.shimmer;
-  flutterDepth.gain.value = 0.22;
-  texture.gain.value = 0.78;
-  flutter.connect(flutterDepth).connect(texture.gain);
-  fundamental.connect(texture);
-  overtone.connect(toneMix).connect(texture);
-  texture.connect(envelope).connect(destination);
-  envelope.gain.setValueAtTime(0.0001, start);
-
-  for (let i = 0; i < insect.pulses.length; i++) {
-    const offset = insect.pulses[i];
-    const from = start + offset * lengthScale;
-    const until = start + Math.min(
-      offset + insect.pulseLength,
-      insect.pulses[i + 1] ?? insect.duration,
-      insect.duration,
-    ) * lengthScale;
-    envelope.gain.setValueAtTime(0.0001, from);
-    envelope.gain.linearRampToValueAtTime(0.24, from + 0.007);
-    envelope.gain.exponentialRampToValueAtTime(0.0001, until);
+async function playSound(sound) {
+  const session = navigator.audioSession;
+  if (session && session.type !== 'playback') {
+    try {
+      session.type = 'playback';
+    } catch {
+      // Native media playback also works on browsers without an audio session override.
+    }
   }
-
-  for (const oscillator of [fundamental, overtone, flutter]) {
-    oscillator.start(start);
-    oscillator.stop(end + 0.01);
-  }
+  if (sound.currentTime > 0) sound.currentTime = 0;
+  await sound.play();
 }
 
 function flashPad(index) {
@@ -206,10 +155,10 @@ function hitPad(index) {
   if (playback) return;
   flashPad(index);
   const playedMode = mode;
-  enableAudio().then(context => {
-    if (mode === playedMode && !playback) playNote(index, context.currentTime, output);
-  }).catch(() => {
-    if (mode === playedMode) status.textContent = '音が鳴りませんでした。もう一度タップしてみてね。';
+  playSound(padSounds[index]).catch(error => {
+    if (error.name !== 'AbortError' && mode === playedMode && !playback) {
+      status.textContent = '再生できませんでした。もう一度タップしてみてね。';
+    }
   });
   if (mode !== 'guide' || position === melody.length) return;
   if (melody[position].pad !== index) {
@@ -226,8 +175,7 @@ function stopAuto(message) {
   if (!run) return;
   playback = undefined;
   cancelAnimationFrame(run.frame);
-  // Disconnecting the song's output silences every scheduled note immediately.
-  run.bus?.disconnect();
+  song.pause();
   for (const pad of pads) {
     pad.removeAttribute('aria-disabled');
     pad.classList.remove('is-playing');
@@ -242,31 +190,17 @@ async function startAuto() {
   pads.forEach(pad => pad.setAttribute('aria-disabled', 'true'));
   modeButtons[2].textContent = '演奏を停止';
   status.textContent = '演奏の準備中…';
+  padSounds.forEach(sound => sound.pause());
   try {
-    const context = await enableAudio();
+    await playSound(song);
     if (playback !== run) return;
-    run.bus = context.createGain();
-    run.bus.connect(output);
-    const start = context.currentTime + 0.07;
-    let beat = 0;
-    const times = melody.map(({ pad, beats }) => {
-      const time = start + beat * beatLength;
-      playNote(pad, time, run.bus, beats === 2 ? 1.65 : 1);
-      beat += beats;
-      return time;
-    });
-    const end = start + beat * beatLength;
     status.textContent = '虫たちが演奏中♪';
 
     function followBeat() {
       if (playback !== run) return;
-      const now = context.currentTime;
-      if (now >= end) {
-        stopAuto('演奏が終わりました。「自動演奏」で、もう一度聴けます。');
-        return;
-      }
+      const now = song.currentTime;
       let nextPosition = position;
-      while (nextPosition < times.length && now >= times[nextPosition]) nextPosition++;
+      while (nextPosition < melody.length && now >= melody[nextPosition].time) nextPosition++;
       if (nextPosition !== position) {
         position = nextPosition;
         flashPad(melody[position - 1].pad);
@@ -276,13 +210,13 @@ async function startAuto() {
     }
     run.frame = requestAnimationFrame(followBeat);
   } catch {
-    if (playback === run) stopAuto('音が鳴りませんでした。もう一度「自動演奏」を押してください。');
+    if (playback === run) stopAuto(autoError);
   }
 }
 
 function selectMode(next) {
   if (next === 'auto' && playback) {
-    stopAuto('演奏を止めました。「自動演奏」で最初から聴けます。');
+    stopAuto(autoStopped);
     return;
   }
   stopAuto('');
@@ -301,10 +235,22 @@ function selectMode(next) {
 progress.max = melody.length;
 modeButtons.forEach(button => button.addEventListener('click', () => selectMode(button.dataset.mode)));
 restart.addEventListener('click', () => selectMode('guide'));
+song.addEventListener('ended', () => {
+  if (!playback || !song.ended) return;
+  position = melody.length;
+  renderProgress();
+  stopAuto('演奏が終わりました。「自動演奏」で、もう一度聴けます。');
+});
+song.addEventListener('error', () => {
+  if (playback) stopAuto(autoError);
+});
+song.addEventListener('pause', () => {
+  if (playback && song.paused && !song.ended) stopAuto(autoStopped);
+});
 document.addEventListener('keydown', event => {
   if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || !/^[1-6]$/.test(event.key)) return;
   hitPad(Number(event.key) - 1);
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) stopAuto('演奏を止めました。「自動演奏」で最初から聴けます。');
+  if (document.hidden) stopAuto(autoStopped);
 });
