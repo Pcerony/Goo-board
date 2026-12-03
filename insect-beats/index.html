@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#142a23">
+    <meta name="description" content="六种昆虫音色的手机打击板。自由演奏，跟灯弹《小星星》，或听昆虫乐团自动演奏。">
+    <title>虫鸣乐团 · 昆虫打击板</title>
+    <link rel="stylesheet" href="./style.css">
+    <script type="module" src="./game.js"></script>
+  </head>
+  <body>
+    <main class="stage">
+      <header class="hero">
+        <p class="eyebrow">♫ <span>昆虫打击板</span></p>
+        <h1>虫鸣乐团</h1>
+        <p>敲一敲，让昆虫唱起来。</p>
+        <div class="hero-art" aria-hidden="true">
+          <span>✦</span><span>♪</span><span>✧</span><span>✦</span>
+        </div>
+      </header>
+
+      <section class="console" aria-label="演奏模式">
+        <div class="modes">
+          <button type="button" data-mode="free" aria-pressed="true">自由弹</button>
+          <button type="button" data-mode="guide" aria-pressed="false">跟灯弹</button>
+          <button type="button" data-mode="auto" aria-pressed="false">自动播放</button>
+        </div>
+        <div class="score" id="score" hidden>
+          <div class="score-info">
+            <span>《小星星》</span>
+            <span id="count">0 / 42</span>
+          </div>
+          <progress id="progress" max="42" value="0" aria-label="《小星星》演奏进度"></progress>
+        </div>
+        <div class="status-row">
+          <p id="status" role="status">点任意打击板，试试它的声音。</p>
+          <button id="restart" class="restart" type="button" hidden>重来</button>
+        </div>
+      </section>
+
+      <section id="pads" class="pads" aria-label="昆虫打击板"></section>
+      <footer>也可以用键盘 1–6 演奏</footer>
+      <noscript>此游戏需要开启 JavaScript 才能播放声音。</noscript>
+    </main>
+  </body>
+</html>
