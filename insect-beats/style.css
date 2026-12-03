@@ -1,6 +1,6 @@
 :root {
   color-scheme: dark;
-  font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: system-ui, "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif;
   background: #142a23;
   color: #f8f5e6;
   font-synthesis: none;
@@ -88,7 +88,7 @@ h1 {
 .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; }
 .modes button {
   min-height: 2.75rem;
-  padding: .3rem .2rem;
+  padding: .3rem .1rem;
   border: 1px solid transparent;
   border-radius: .6rem;
   background: #314a3d;
