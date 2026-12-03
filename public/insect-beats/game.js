@@ -126,7 +126,8 @@ async function playSound(sound) {
       // Native media playback also works on browsers without an audio session override.
     }
   }
-  if (sound.currentTime > 0) sound.currentTime = 0;
+  // Seeking back to zero while restarting a short clip can leave WebKit paused.
+  if (sound.currentTime > 0 || !sound.paused) sound.load();
   await sound.play();
 }
 
